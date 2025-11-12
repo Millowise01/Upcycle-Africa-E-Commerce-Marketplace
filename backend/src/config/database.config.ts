@@ -7,6 +7,18 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
   constructor(private configService: ConfigService) {}
 
   createTypeOrmOptions(): TypeOrmModuleOptions {
+    const nodeEnv = this.configService.get('NODE_ENV', 'development');
+    
+    if (nodeEnv === 'development') {
+      return {
+        type: 'sqlite',
+        database: 'upcycle_africa.db',
+        entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+        synchronize: true,
+        logging: true,
+      };
+    }
+    
     return {
       type: 'postgres',
       host: this.configService.get('DB_HOST', 'localhost'),
@@ -16,11 +28,11 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
       database: this.configService.get('DB_DATABASE', 'upcycle_africa'),
       entities: [__dirname + '/../**/*.entity{.ts,.js}'],
       migrations: [__dirname + '/../migrations/*{.ts,.js}'],
-      synchronize: this.configService.get('NODE_ENV') === 'development',
-      logging: this.configService.get('NODE_ENV') === 'development',
-      ssl: this.configService.get('NODE_ENV') === 'production' ? {
+      synchronize: false,
+      logging: false,
+      ssl: {
         rejectUnauthorized: false,
-      } : false,
+      },
     };
   }
 }

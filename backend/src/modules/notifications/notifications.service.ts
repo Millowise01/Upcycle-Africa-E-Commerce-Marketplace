@@ -16,14 +16,20 @@ export class NotificationsService {
   constructor(private configService: ConfigService) {
     const firebaseConfig = this.configService.get('app.firebase');
     
-    if (firebaseConfig.projectId && firebaseConfig.privateKey) {
-      this.firebaseApp = admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId: firebaseConfig.projectId,
-          privateKey: firebaseConfig.privateKey,
-          clientEmail: firebaseConfig.clientEmail,
-        }),
-      });
+    if (firebaseConfig?.projectId && firebaseConfig?.privateKey && firebaseConfig?.clientEmail) {
+      try {
+        this.firebaseApp = admin.initializeApp({
+          credential: admin.credential.cert({
+            projectId: firebaseConfig.projectId,
+            privateKey: firebaseConfig.privateKey,
+            clientEmail: firebaseConfig.clientEmail,
+          }),
+        });
+      } catch (error) {
+        console.warn('Firebase initialization failed:', error.message);
+      }
+    } else {
+      console.log('Firebase not configured - notifications will be logged only');
     }
   }
 
